@@ -12,7 +12,7 @@ async function page(n){
   }
   throw new Error(`page ${n} kept failing`);
 }
-const clean=s=>s.replace(/סניקרס|נעלי(?=\s|$)/g,'').replace(/\s+/g,' ').trim();
+const clean=s=>s.replace(/סניקרס/g,'').replace(/\s+נעלי\s*$/,'').replace(/\s+/g,' ').trim();
 export function toItem(p,now,old){
   const live=p.variants.filter(v=>v.available),pick=live.length?live:p.variants;
   const price=Math.min(...pick.map(v=>+v.price)),v=pick.find(x=>+x.price===price),was=+v.compare_at_price;

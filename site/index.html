@@ -21,10 +21,11 @@ h1,h2,h3,p{margin:0}svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-li
 .round{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
 main{max-width:1180px;margin:auto;padding:calc(var(--t) + 16px) max(10px,env(safe-area-inset-right,0px)) calc(var(--b) + 116px)}
 header{display:flex;align-items:center;gap:12px;padding:0 4px 12px}
-h1{flex:1;font-size:32px;line-height:1;font-weight:700;letter-spacing:-.03em}
+h1{flex:1;white-space:nowrap;font-size:32px;line-height:1;font-weight:700;letter-spacing:-.03em}
 header .round{background:var(--soft)}header span{font-size:15px;font-weight:500;padding-inline-end:6px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 12px;padding:0 12px}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:44px;padding:0 18px;border-radius:22px;background:var(--soft);font-weight:500;font-size:15px}
+.sub[hidden]{display:none}.sub{margin-top:-4px}.sub button{background:none;padding:0 12px;color:var(--mute)}.sub .on{background:none!important;color:var(--ink)!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;font-weight:700}
 .chips .on{background:var(--ink);color:var(--bg)}
 .feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{position:relative;display:flex;flex-direction:column;height:330px;border-radius:30px;overflow:hidden;background:var(--c);color:var(--k)}
@@ -74,7 +75,7 @@ textarea{display:block;width:100%;padding:16px 18px;border:0;border-radius:24px;
 <body>
 <main>
 <header><button class="round" id="bMenu" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M4.5 8h15M4.5 16h10"/></svg></button><h1 id="title">מה חדש</h1><span id="count"></span></header>
-<div class="chips" id="chips"></div>
+<div class="chips" id="chips"></div><div class="chips sub" id="sex" hidden></div>
 <div class="feed" id="feed"><div class="card big sk"></div><div class="card sk"></div><div class="card sk"></div></div>
 <div class="foot" id="foot"></div>
 </main>
@@ -117,48 +118,55 @@ function parse(name){let t=name.toLowerCase().replace(/[׳’‘`´]/g,"'").repl
   const prev=Q.at(-1);if(prev&&!q.w.length&&!q.shoe&&q.size&&!q.skip.length)prev.size=[...(prev.size||[]),...q.size];else if(q.w.length||q.shoe||q.size||q.max||q.sale||q.sex||q.skip.length)Q.push(q)}
  const z=Q.at(-1);if(Q.length>1)for(const q of Q)for(const k of['size','max','sex','sale'])if(z[k]&&!Q.slice(0,-1).some(o=>o[k]))q[k]=z[k];
  return Q}
-const one=(p,q)=>(q.w.length||!q.skip.length)&&q.w.every(x=>word(p.hay,x))&&(!q.shoe||p.type=='נעליים')&&(!q.sex||p.tags.includes(q.sex))&&(!q.max||p.price<=q.max)&&(!q.sale||p.was)&&(q.size?q.size.some(z=>p.sizes[z]):true);
+const one=(p,q)=>(q.w.length||!q.skip.length)&&q.w.every(x=>word(p.hay,x))&&(!q.shoe||p.type=='נעליים')&&(!q.sex||p.tags.includes(q.sex))&&(!q.max||p.price<=q.max)&&(!q.sale||p.was)&&(q.size?q.size.some(z=>inSize(p,z)):true);
 const match=(p,Q)=>Q.some(q=>one(p,q)),avail=(p,Q)=>Q.some(q=>one(p,q)&&(q.size||has(p)));
 const qs=()=>mine.filter(t=>!U.mute[t.id]).map(t=>parse(t.name));
-let U={size:44,saved:{},hidden:{},target:{},mute:{},visit:0,...LS.get('ma.u')},prev=null;
+let U={size:44,sex:'גברים',saved:{},hidden:{},target:{},mute:{},visit:0,...LS.get('ma.u')},prev=null;
 let view='feed',chip='all',open='',cur=null,showGone=false,draft=null,more=60,timer,undoFn;
 const day=t=>{const d=new Date(t),n=new Date(),k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),g=Math.round((k(n)-k(d))/864e5);return g<=0?'היום':g==1?'אתמול':g<7?`לפני ${g} ימים`:d.toLocaleDateString('he-IL',{day:'numeric',month:'long',...(d.getFullYear()!=n.getFullYear()&&{year:'numeric'})})};
 const key=p=>+new Date(p.published||p.firstSeen),src=(p,w=800)=>/^https:\/\/cdn\.shopify\.com\//.test(p.img)?esc(p.img+(p.img.includes('?')?'&':'?')+'width='+w):'';
-const has=p=>p.kind=='promo'||!p.sizes||!Object.keys(p.sizes).length||p.sizes[U.size]===true||!/נעל/.test(p.type||'')||!(p.tags||[]).includes('גברים');
+const num=k=>{const m=/^(\d{2})(?:\.(5)| ([12])\/3)?$/.exec(k);return m?+m[1]+(m[2]?.5:m[3]?m[3]/3:0):NaN};
+const sizeKey=(p,z)=>{if(String(z) in p.sizes)return String(z);const v=+z;let best='',d=.35;if(v)for(const k in p.sizes){const g=Math.abs(num(k)-v);if(g<d){d=g;best=k}}return best};
+const inSize=(p,z)=>p.sizes[sizeKey(p,z)]===true,any=p=>Object.values(p.sizes).some(Boolean);
+const otherFit=(p)=>!/נעל/.test(p.type||'')||!(p.tags||[]).includes('גברים');
+const has=p=>otherFit(p)?any(p):inSize(p,U.size);
 const fresh=p=>prev&&+new Date(p.firstSeen)>prev,hit=p=>U.target[p.id]&&p.price<=U.target[p.id];
 const tone=p=>{const [c,k]=T[(p.tone|0)%T.length];return `--c:${c};--k:${k}`};
 function save(){LS.set('ma.u',U);LS.set('ma.q',mine)}
 function say(m,u){const t=$('toast');clearTimeout(timer);t.firstChild.textContent=m;undoFn=u;t.lastChild.hidden=!u;t.hidden=false;timer=setTimeout(()=>t.hidden=true,4200)}
+const KIDS=['ילדים','נוער','תינוקות'],sexOk=p=>!U.sex||(U.sex=='ילדים'?KIDS.some(k=>p.tags.includes(k)):p.tags.includes(U.sex));
+const store=c=>P.filter(p=>!U.hidden[p.id]&&(c!='sale'||p.was)&&sexOk(p));
 function list(){let l=P.filter(p=>!U.hidden[p.id]&&!p.gone);
  if(view=='saved')return l.filter(p=>U.saved[p.id]);if(view=='alerts')return l.filter(p=>U.target[p.id]);
- if(chip!='store'){const q=qs();l=l.filter(p=>q.some(x=>match(p,x)))}if(chip=='sale')l=l.filter(p=>p.was||p.kind=='promo');if(chip=='week')l=l.filter(p=>Date.now()-key(p)<6048e5);return l}
+ if(chip=='store'||chip=='sale')return store(chip);else{const q=qs();l=l.filter(p=>q.some(x=>match(p,x)))}if(chip=='week')l=l.filter(p=>Date.now()-key(p)<6048e5);return l}
 function card(p,big){const s=!!U.saved[p.id];
  return `<article class="card ${big?'big':''}" style="${tone(p)}"><div class="ph"><img src="${src(p,big?900:500)}" alt="" loading="lazy"></div>${hit(p)?'<span class="tag">הגיע ליעד שלך</span>':p.was?`<span class="tag">${Math.round((1-p.price/p.was)*100)}% הנחה</span>`:fresh(p)?'<span class="tag">חדש</span>':''}<div class="inf"><p><b>${esc(p.store)}</b><span>${day(p.published)}</span></p><div class="bot"><h2><bdi>${esc(p.name)}</bdi></h2><div>${nis(p.price)}${p.was?`<s>${nis(p.was)}</s>`:''}</div></div></div><a class="open" href="${link(p)}" target="_blank" rel="noopener" aria-label="${esc(p.name)}, לדף המוצר ב${esc(p.store)}"></a><button class="round sv dt ${U.target[p.id]?'on':''}" data-o="${esc(p.id)}" aria-label="מידות ומעקב מחיר">${ic('bell','f')}</button><button class="round sv ${s?'on':''}" data-s="${esc(p.id)}" aria-pressed="${s}" aria-label="שמירה">${ic('sv','f')}</button></article>`}
 function draw(){
  $('title').textContent={feed:'מה חדש',saved:'שמורים',alerts:'התראות מחיר'}[view];
  $('chips').innerHTML=[['all','החיפושים שלי'],['week','השבוע'],['sale','הנחות'],['store','כל החנות']].map(([k,n])=>`<button data-c="${k}" class="${view=='feed'&&chip==k?'on':''}" aria-pressed="${view=='feed'&&chip==k}">${n}</button>`).join('');
+ $('sex').hidden=!(view=='feed'&&(chip=='store'||chip=='sale'));$('sex').innerHTML=[['גברים','גברים'],['נשים','נשים'],['ילדים','ילדים'],['','כולם']].map(([k,n])=>`<button data-g="${k}" class="${U.sex==k?'on':''}" aria-pressed="${U.sex==k}">${n}</button>`).join('');
  document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
  if(!ready){if(fail){$('feed').innerHTML=`<div class="msg">${esc(fail)}</div>`}return}
- const Qs=view=='feed'&&chip!='store'?qs():null,all=list().sort((a,b)=>key(b)-key(a)),l=view=='feed'&&!showGone?all.filter(p=>Qs?Qs.some(q=>avail(p,q)):has(p)):all,out=all.length-l.length;
+ const Qs=view=='feed'&&chip!='store'&&chip!='sale'?qs():null,all=list().sort((a,b)=>key(b)-key(a)),l=view=='feed'&&!showGone?all.filter(p=>Qs?Qs.some(q=>avail(p,q)):has(p)):all,out=all.length-l.length;
  const nw=l.filter(fresh).length,wk=l.filter(p=>p.kind!='promo'&&Date.now()-key(p)<6048e5).length;
- $('count').textContent=view!='feed'?'':nw?nw+' חדשים':wk?wk+' חדשים השבוע':'';
+ $('count').textContent=view!='feed'?'':nw?(nw==1?'חדש אחד':nw+' חדשים'):wk?(wk==1?'חדש אחד השבוע':wk+' חדשים השבוע'):'';
  let h='',seenDiv=!nw||view!='feed'||chip!='all'||l.findIndex(p=>!fresh(p))<nw;
  const isBig=(p,i)=>p.kind!='promo'&&(i%7==0||fresh(p)&&nw<12);
  for(let i=0;i<Math.min(l.length,more);i++){const p=l[i];if(!seenDiv&&!fresh(p)){h+='<div class="div">התעדכנת. מכאן כבר ראית</div>';seenDiv=true}
   if(p.kind=='promo'||isBig(p,i)){h+=card(p,true);continue}
   const q=l[i+1];if(q&&q.kind!='promo'&&!isBig(q,i+1)){h+=card(p)+card(q);i++}else h+=card(p,true)}
- $('feed').innerHTML=h||`<div class="msg">${{feed:'אין כאן כלום כרגע. כשיעלה משהו, הוא יופיע פה.',saved:'עוד לא שמרת כלום.',alerts:'עוד לא קבעת יעד מחיר. לוחצים על הפעמון בכרטיס ובוחרים סכום.'}[view]}</div>`;
- $('foot').innerHTML=(l.length>more?'<button id="more" style="display:block">להציג עוד</button>':'')+(view=='feed'&&(out||showGone)?`<button id="gone">${showGone?`להציג רק מה שיש במידה ${U.size}`:`עוד ${out} דגמים אזלו במידה ${U.size}. להציג`}</button>`:'')+`<p>${scan?.at?'נבדק לאחרונה '+day(scan.at)+' ב-'+new Date(scan.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+'. ':''}המחיר והמלאי הקובעים הם באתר החנות. </p>`}
+ $('feed').innerHTML=h||`<div class="msg">${{feed:!mine.length?'אין לך חיפושים. לוחצים על הפלוס וכותבים מה לחפש.':chip=='week'?'אין חדש השבוע בחיפושים שלך.':'אין כאן כלום כרגע. כשיעלה משהו, הוא יופיע פה.',saved:'עוד לא שמרת כלום.',alerts:'עוד לא קבעת יעד מחיר. לוחצים על הפעמון בכרטיס ובוחרים סכום.'}[view]}</div>`;
+ $('foot').innerHTML=(l.length>more?'<button id="more" style="display:block">להציג עוד</button>':'')+(view=='feed'&&(out||showGone)?`<button id="gone">${showGone?`להציג רק מה שיש במידה ${U.size}`:(out==1?'עוד דגם אחד אזל':`עוד ${out} דגמים אזלו`)+` או לא קיימים במידה ${U.size}. להציג`}</button>`:'')+`<p>${scan?.at?'נבדק לאחרונה '+day(scan.at)+' ב-'+new Date(scan.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+'. ':''}המחיר והמלאי הקובעים הם באתר החנות. </p>`}
 function item(){const p=P.find(x=>x.id==cur);if(!p)return;const el=$('item'),s=!!U.saved[p.id],tg=U.target[p.id],base=draft?.id==p.id?draft.v:tg||Math.floor((p.price||100)*.9/10)*10,hs=(p.hist||[]).slice(-14).map(([d,p])=>({d,p})),mn=Math.min(...hs.map(x=>x.p)),mx=Math.max(...hs.map(x=>x.p));
  el.style.cssText=tone(p);
  const txt=hs.length<2?`המחיר לא השתנה מאז ${new Date(hs[0]?.d||p.firstSeen).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}, כשהתחלנו לעקוב.`:p.price==mn?'זה המחיר הכי נמוך מאז שהתחלנו לעקוב.':`המחיר היה גם ${nis(mn)}. אולי שווה לחכות.`;
  el.innerHTML=`<div class="bar"><button class="round dark" data-x aria-label="חזרה">${ic('back')}</button><div style="display:flex;gap:8px"><button class="round dark" id="shr" aria-label="העתקת קישור">${ic('share')}</button><button class="round dark ${s?'on':''}" data-s="${esc(p.id)}" aria-pressed="${s}" aria-label="שמירה">${ic('sv','f')}</button></div></div>
  ${p.kind=='promo'?`<h2 style="margin:70px 0 30px;font-size:58px;line-height:1;letter-spacing:-.045em">${esc(p.name)}</h2><p>${esc(p.note)}</p>`:`${src(p)?`<img class="pic" src="${src(p)}" alt="">`:'<div style="height:56px"></div>'}<p style="font-size:15px">${esc(p.store)}, ${p.published?'עלה לאתר '+(/^(היום|אתמול|לפני)/.test(day(p.published))?'':'ב-')+day(p.published):'נראה לראשונה '+day(p.firstSeen)}</p><div class="ttl"><h2><bdi>${esc(p.name)}</bdi>${p.code?`<small>${esc(p.code)}</small>`:''}</h2><div>${p.was?`<s>${nis(p.was)}</s>`:''}${nis(p.price)}</div></div>
- <div class="sizes">${Object.keys(p.sizes||{}).sort((a,b)=>parseFloat(a)-parseFloat(b)||0).map(z=>`<span class="${p.sizes[z]?'':'no'} ${z==U.size?'me':''}" ${p.sizes[z]?'':'aria-label="'+esc(z)+', אזל"'}>${esc(z)}</span>`).join('')}</div><p style="margin-top:10px;font-weight:500">${p.sizes&&U.size in p.sizes?(p.sizes[U.size]?`יש במלאי במידה ${U.size}`:`אזל במידה ${U.size}`):''}</p>
+ <div class="sizes">${Object.keys(p.sizes||{}).sort((a,b)=>num(a)-num(b)||0).map(z=>`<span class="${p.sizes[z]?'':'no'} ${z==sizeKey(p,U.size)?'me':''}" ${p.sizes[z]?'':'aria-label="'+esc(z)+', אזל"'}><bdi dir="ltr">${esc(z)}</bdi></span>`).join('')}</div><p style="margin-top:10px;font-weight:500">${otherFit(p)||!sizeKey(p,U.size)?'':(inSize(p,U.size)?'יש במלאי במידה ':'אזל במידה ')+`<bdi dir="ltr">${esc(sizeKey(p,U.size))}</bdi>`}</p>
  <div class="box">${hs.length>2?`<div class="bars" aria-hidden="true">${hs.map(x=>`<i style="height:${mx==mn?50:30+70*(x.p-mn)/(mx-mn)}%"></i>`).join('')}</div>`:''}<p style="font-weight:500">${txt}</p><div class="row" style="margin-top:8px"><span>היעד שלי</span><div class="step"><button data-t="-10" aria-label="להוריד יעד">${ic('minus')}</button><b>₪${base}</b><button data-t="10" aria-label="להעלות יעד">${ic('plus')}</button></div></div><button class="go ${tg?'on':''}" id="bell" aria-pressed="${!!tg}">${tg?'עוקבים. לחיצה מבטלת':'לסמן כשיורד לסכום הזה'}</button></div>`}
  <a class="go white" href="${link(p)}" target="_blank" rel="noopener">לקנייה ב${esc(p.store)}</a><button class="quiet" id="hide">להסתיר מהפיד</button>`}
 function menu(){const n=k=>P.filter(p=>!p.gone&&!U.hidden[p.id]&&k(p)).length,all=mine;
- $('menu').innerHTML=`<div class="bar"><button class="round dark" data-x aria-label="סגירה">${ic('x')}</button></div><div style="margin-top:10px">${[['feed','all','הפיד',''],['feed','sale','הנחות',n(p=>p.was||p.kind=='promo')],['saved','all','שמורים',n(p=>U.saved[p.id])],['alerts','all','התראות מחיר',n(p=>U.target[p.id])]].map(([v,c,t,x])=>`<button class="lk ${view==v&&(v!='feed'||(chip=='sale')==(c=='sale'))?'on':''}" data-l="${v},${c}"><b>${t}</b><span>${x}</span></button>`).join('')}</div>
+ $('menu').innerHTML=`<div class="bar"><button class="round dark" data-x aria-label="סגירה">${ic('x')}</button></div><div style="margin-top:10px">${[['feed','all','הפיד',''],['feed','sale','הנחות',store('sale').filter(has).length],['saved','all','שמורים',n(p=>U.saved[p.id])],['alerts','all','התראות מחיר',n(p=>U.target[p.id])]].map(([v,c,t,x])=>`<button class="lk ${view==v&&(v!='feed'||(chip=='sale')==(c=='sale'))?'on':''}" data-l="${v},${c}"><b>${t}</b><span>${x}</span></button>`).join('')}</div>
  <h3>החיפושים שלי</h3>${all.map(t=>{const on=!U.mute[t.id],q=parse(t.name),c=n(p=>avail(p,q));return `<div class="row"><b style="flex:1">${esc(t.name)}<small>${c?(c==1?'מוצר אחד':c+' מוצרים'):'עוד לא נמצא כלום'}</small></b><div style="flex:none;display:flex;align-items:center">${true?`<button data-del="${esc(t.id)}" aria-label="מחיקת ${esc(t.name)}" style="width:44px;height:44px;display:grid;place-items:center">${ic('x')}</button>`:''}<button class="sw ${on?'on':''}" data-m="${esc(t.id)}" aria-pressed="${on}" aria-label="${esc(t.name)}"><i></i></button></div></div>`}).join('')}<button class="go" id="mAdd" style="min-height:50px;margin-top:8px">חיפוש חדש</button>
  <h3>התאמה אישית</h3><div class="row"><b>מידת נעליים</b><div class="step"><button data-z="-.5" aria-label="מידה קטנה יותר">${ic('minus')}</button><b>${U.size}</b><button data-z=".5" aria-label="מידה גדולה יותר">${ic('plus')}</button></div></div>
  ${Object.keys(U.hidden).length?`<button class="quiet" id="unhide" style="margin:4px 0;padding:0;text-decoration:underline;text-underline-offset:4px">להחזיר ${Object.keys(U.hidden).length} מוצרים שהוסתרו</button>`:''}<h3>מסך הבית</h3><p>באייפון: פותחים את הדף בספארי, לוחצים על שיתוף ואז על "הוספה למסך הבית".</p>`}
@@ -169,7 +177,8 @@ let back;function show(id){if(!open)back=document.activeElement;for(const k of['
 const redraw=()=>{draw();if(open=='item')item();if(open=='menu')menu()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id=='bMenu'){menu();show('menu')}else if(b.id=='bAdd'||b.id=='mAdd'){got();show('add')}else if(b.id=='scrim'||'x'in d)show('');
- else if(d.c){view='feed';chip=d.c;draw()}else if(d.v){view=d.v;chip='all';draw();scrollTo(0,0)}else if(d.l){[view,chip]=d.l.split(',');draw();show('');scrollTo(0,0)}
+ else if('g'in d){U.sex=d.g;more=60;save();draw()}
+ else if(d.c){more=60;view='feed';chip=d.c;draw()}else if(d.v){view=d.v;chip='all';draw();scrollTo(0,0)}else if(d.l){[view,chip]=d.l.split(',');draw();show('');scrollTo(0,0)}
  else if(d.o){cur=d.o;draft=null;item();show('item')}
  else if(d.s){if(U.saved[d.s])delete U.saved[d.s];else U.saved[d.s]=true;save();redraw()}
  else if(d.m){if(U.mute[d.m])delete U.mute[d.m];else U.mute[d.m]=true;save();redraw()}
