@@ -30,6 +30,13 @@ jobs:
         with: {path: site}
       - id: d
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before a second try
+        if: steps.d.outcome == 'failure'
+        run: sleep 30
+      - name: Publish again
+        if: steps.d.outcome == 'failure'
+        uses: actions/deploy-pages@v4
       - name: Report a failed scan
         if: steps.scan.outcome == 'failure'
         run: echo "::error::The store could not be read; the site still shows the last good data" && exit 1
