@@ -25,7 +25,7 @@ h1{flex:1;white-space:nowrap;font-size:32px;line-height:1;font-weight:700;letter
 header .round{background:var(--soft)}header span{font-size:15px;font-weight:500;padding-inline-end:6px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 12px;padding:0 12px}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:44px;padding:0 18px;border-radius:22px;background:var(--soft);font-weight:500;font-size:15px}
-.sub[hidden]{display:none}.sub{margin-top:-4px}.sub button{background:none;padding:0 12px;color:var(--mute)}.sub .on{background:none!important;color:var(--ink)!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;font-weight:700}
+.chips[hidden]{display:none}.same{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.same a{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border:2px solid var(--k);border-radius:23px;color:var(--k);font-weight:500;font-size:15px;text-decoration:none}.same a:first-child{background:var(--k);color:var(--c)}.same svg{width:15px;height:15px}.shops{align-items:center;margin-top:-2px}.shops span{flex:none;font-size:15px;color:var(--mute)}.shops a{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 15px;border:2px solid var(--soft);border-radius:22px;color:var(--ink);font-weight:500;font-size:15px;text-decoration:none}.shops svg{width:15px;height:15px}.sub{margin-top:-4px}.sub button{background:none;padding:0 12px;color:var(--mute)}.sub .on{background:none!important;color:var(--ink)!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;font-weight:700}
 .chips .on{background:var(--ink);color:var(--bg)}
 .feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{position:relative;display:flex;flex-direction:column;height:330px;border-radius:30px;overflow:hidden;background:var(--c);color:var(--k)}
@@ -68,14 +68,21 @@ textarea{display:block;width:100%;padding:16px 18px;border:0;border-radius:24px;
 .got{display:flex;flex-wrap:wrap;gap:8px;min-height:38px;margin:12px 0}.got bdi{unicode-bidi:isolate}.got span{padding:8px 14px;border-radius:18px;background:#3a2600;color:var(--sun);font-weight:500;font-size:15px}
 .st{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.st button{height:46px;padding:0 18px;border:2px solid #3a2600;border-radius:23px;font-weight:500}.st .on{background:#3a2600;color:var(--sun)}
 #toast{position:fixed;z-index:5;bottom:calc(var(--b) + 94px);left:16px;right:16px;max-width:460px;margin:auto;min-height:56px;padding:6px 20px;border-radius:28px;background:#17131f;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500;box-shadow:0 0 0 1px #ffffff1f}#toast[hidden]{display:none}#toast button{min-height:44px;color:var(--sun);font-weight:700}
-@media(min-width:760px){main{padding-inline:28px}.feed{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense}.card,.card.big{height:440px}#item,#add{width:470px;transform:translateX(-100%);border-radius:0 34px 34px 0}.promo strong{font-size:58px}}
+#find{position:sticky;top:var(--t);z-index:2;background:var(--bg);margin:0 -10px 4px;padding:4px 12px 8px}#find::before{content:"";position:absolute;inset:auto 0 100%;height:var(--t);background:var(--bg)}
+#find label{position:relative;display:flex;align-items:center;height:52px;border-radius:26px;background:var(--soft);padding-inline-start:17px}#find label>svg{flex:none;color:var(--mute)}#find label:focus-within{box-shadow:0 0 0 2px var(--ink)}
+#find input{flex:1;height:100%;border:0;background:none;outline:0;padding:0 11px 0 14px;font-size:16px;text-overflow:ellipsis;-webkit-appearance:none;appearance:none}#find input::placeholder{color:var(--mute);opacity:1;text-overflow:ellipsis}#find input::-webkit-search-cancel-button{display:none}
+#clr{flex:none;width:48px;height:48px;display:grid;place-items:center}#clr[hidden],.res[hidden]{display:none}
+.res{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 6px 12px}.res p{font-weight:700;font-size:18px;line-height:1.25}.res small{display:block;font-size:14px;font-weight:400;color:var(--mute)}.res button{flex:none;height:44px;padding:0 18px;border-radius:22px;background:var(--sun);color:#3a2600;font-weight:700;font-size:15px}.res button[hidden]{display:none}
+@media(min-width:760px){#find label{max-width:560px}main{padding-inline:28px}.feed{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense}.card,.card.big{height:440px}#item,#add{width:470px;transform:translateX(-100%);border-radius:0 34px 34px 0}.promo strong{font-size:58px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <header><button class="round" id="bMenu" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M4.5 8h15M4.5 16h10"/></svg></button><h1 id="title">מה חדש</h1><span id="count"></span></header>
-<div class="chips" id="chips"></div><div class="chips sub" id="sex" hidden></div>
+<form id="find" role="search" action="#"><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5L20 20"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="160" aria-label="חיפוש בחנות" placeholder="חפש לי נעלי נייק אייר פורס 1 מידה 44"><button type="button" id="clr" aria-label="ניקוי החיפוש" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></label></form>
+<div class="res" id="res" hidden><p role="status"></p><button type="button" id="keep">לשמור לפיד</button></div>
+<div class="chips" id="chips"></div><div class="chips sub" id="sex" hidden></div><div class="chips shops" id="shops" hidden></div>
 <div class="feed" id="feed"><div class="card big sk"></div><div class="card sk"></div><div class="card sk"></div></div>
 <div class="foot" id="foot"></div>
 </main>
@@ -98,8 +105,8 @@ const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><pa
 const link=p=>/^https:\/\//.test(p.url)?esc(p.url):'#';
 const nis=n=>'₪'+(n%1?n.toFixed(2):n);
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const HE=[["אייר ג'ורדן",'jordan'],["אייר גורדן",'jordan'],['אייר ג׳ורדן','jordan'],['איירפורס','air force'],['אייר פורס','air force'],['אייר פורסים','air force'],['אייר מקס','air max'],["ג'ורדן",'jordan'],['גורדן','jordan'],["צ'אק טיילור",'chuck taylor'],["צ'אק",'chuck'],['צאק','chuck'],['אולסטאר','all star'],['אול סטאר','all star'],['נייקי','nike'],['נייק','nike'],['אדידס','adidas'],['ניו באלאנס','new balance'],['ניו בלאנס','new balance'],['ניו באלנס','new balance'],['אסיקס','asics'],['פומה','puma'],['קונברס','converse'],['ואנס','vans'],['הוקה','hoka'],['קובי','kobe'],['דאנק','dunk'],['סמבה','samba'],['ספזיאל','spezial'],['קמפוס','campus'],['גאזל','gazelle'],['סופרסטאר','superstar'],['פגסוס','pegasus'],['וומרו','vomero'],['בירקנשטוק','birkenstock'],['סאקוני','saucony'],['סקצרס','skechers'],['קרוקס','crocs'],['טימברלנד','timberland'],['לברון','lebron'],['פילה','fila'],["צ'מפיון",'champion'],['האג','ugg'],['אאג','ugg']];
-const STOP=new Set(['נעל','נעלי','נעליים','של','עם','כל','דגם','דגמים','חדש','חדשה','חדשים','חדשות','את','סניקרס','shoes','לי','בבקשה','תביא','חפש','אני','רוצה','מחפש','מחפשת','ביותר','מחיר','במחיר','גם','ו','ב','ל']);
+const HE=[["אייר ג'ורדן",'jordan'],["אייר גורדן",'jordan'],['אייר ג׳ורדן','jordan'],['איירפורס','air force'],['אייר פורס','air force'],['אייר פורסים','air force'],['אייר מקס','air max'],["ג'ורדן",'jordan'],['גורדן','jordan'],["צ'אק טיילור",'chuck taylor'],["צ'אק",'chuck'],['צאק','chuck'],['אולסטאר','all star'],['אול סטאר','all star'],['נייקי','nike'],['נייק','nike'],['אדידס','adidas'],['ניו באלאנס','new balance'],['ניו בלאנס','new balance'],['ניו באלנס','new balance'],['אסיקס','asics'],['פומה','puma'],['קונברס','converse'],['ואנס','vans'],['הוקה','hoka'],['קובי','kobe'],['דאנק','dunk'],['סמבה','samba'],['ספזיאל','spezial'],['קמפוס','campus'],['גאזל','gazelle'],['סופרסטאר','superstar'],['פגסוס','pegasus'],['וומרו','vomero'],['בירקנשטוק','birkenstock'],['סאקוני','saucony'],['סקצרס','skechers'],['קרוקס','crocs'],['טימברלנד','timberland'],['לברון','lebron'],['פילה','fila'],["צ'מפיון",'champion'],['האג','ugg'],['אאג','ugg'],['אייר','air'],['פורס','force']];
+const STOP=new Set(['נעל','נעלי','נעליים','של','עם','כל','דגם','דגמים','חדש','חדשה','חדשים','חדשות','את','סניקרס','shoes','לי','בבקשה','תביא','חפש','תחפש','לחפש','חפשי','תחפשי','תמצא','תראה','יש','אני','רוצה','מחפש','מחפשת','ביותר','מחיר','במחיר','גם','ו','ב','ל']);
 const SEX=['גברים','נשים','ילדים','נוער','תינוקות'];
 let P=[],mine=LS.get('ma.q')||[{id:'af',name:'אייר פורס, גברים'}],scan=null,ready=false,fail='';
 const known=new Map();
@@ -109,20 +116,24 @@ const isKnown=x=>{if(!P.length)return true;if(!known.has(x))known.set(x,P.some(p
 // One line can hold several wishes ("this or that"); each becomes its own query.
 function parse(name){let t=name.toLowerCase().replace(/[׳’‘`´]/g,"'").replace(/[״”“]/g,'"');for(const [a,b] of HE)t=t.replaceAll(a,' '+b+' ');
  const N='\\d{2}(?:\\.5)?',found=[];t=t.replace(new RegExp(`(?:ב|ל)?מיד(?:ה|ות)\\s*(${N}(?:\\s*(?:,|\\/|או|ו-?)\\s*${N}(?!\\d))*|[smlx]{1,4}(?![a-z]))`,'g'),(_,g)=>{found.push(/\d/.test(g)?g.match(new RegExp(N,'g')):[g.toUpperCase()]);return ` §${found.length-1} `});
- const Q=[];for(const part of t.split(/\s+או\s+|\s+or\s+|[;\n+]/)){let x=part,q={w:[],skip:[]};
+ const Q=[];for(const part of t.split(/\s+או\s+|\s+or\s+|[;\n+]/)){let x=part,q={w:[],skip:[],all:[]};
   x=x.replace(/§(\d+)/g,(_,n)=>{q.size=[...(q.size||[]),...found[n]];return ' '});
   x=x.replace(/(?:עד|מתחת ל-?|פחות מ-?)\s*₪?\s*(\d{2,5})\s*(?:₪|שקל(?:ים)?|ש"ח)?/,(_,n)=>{q.max=+n;return ' '});
   if(/הנח|מבצע|סייל|sale/.test(x)){q.sale=true;x=x.replace(/ב?הנח(?:ה|ות)|ב?מבצע(?:ים)?|סייל|sale/g,' ')}
   q.shoe=/נעל|סניקרס/.test(x);
-  for(let w of x.split(/[\s,.!?()]+/)){w=w.replace(/^-|-$/g,'');const g=w.replace(/^[ל]/,'');if(SEX.includes(w))q.sex=w;else if(SEX.includes(g))q.sex=g;else if(g=='גבר')q.sex='גברים';else if(g=='אישה')q.sex='נשים';else if((w.length>1||/\d/.test(w))&&!STOP.has(w))(isKnown(w)?q.w:q.skip).push(w)}
+  for(let w of x.split(/[\s,.!?()]+/)){w=w.replace(/^-|-$/g,'');const g=w.replace(/^[ל]/,'');if(SEX.includes(w))q.sex=w;else if(SEX.includes(g))q.sex=g;else if(g=='גבר')q.sex='גברים';else if(g=='אישה')q.sex='נשים';else if((w.length>1||/\d/.test(w))&&!STOP.has(w)){q.all.push(w);(isKnown(w)?q.w:q.skip).push(w)}}
   const prev=Q.at(-1);if(prev&&!q.w.length&&!q.shoe&&q.size&&!q.skip.length)prev.size=[...(prev.size||[]),...q.size];else if(q.w.length||q.shoe||q.size||q.max||q.sale||q.sex||q.skip.length)Q.push(q)}
  const z=Q.at(-1);if(Q.length>1)for(const q of Q)for(const k of['size','max','sex','sale'])if(z[k]&&!Q.slice(0,-1).some(o=>o[k]))q[k]=z[k];
  return Q}
+// While typing, ignore a half-written size or budget and complete a half-written brand.
+function live(v,done){let t=v.replace(/[׳’‘`´]/g,"'");if(done||/\s$/.test(t))return parse(t);t=t.replace(/(^|\s)(?:[בל]?מיד(?:ה|ות)?\s*\d?|עד\s*\d?)$/,'');
+ const w=t.split(/\s+/).at(-1),k=w.length>1&&!STOP.has(w)&&HE.find(([a])=>a.startsWith(w));if(k&&!HE.some(([a])=>a==w)&&!parse(t).some(q=>q.w.length))t=t.slice(0,-w.length)+k[1];
+ const Q=parse(t);for(const q of Q)q.skip=q.skip.filter(x=>x!=w);return Q}
 const one=(p,q)=>(q.w.length||!q.skip.length)&&q.w.every(x=>word(p.hay,x))&&(!q.shoe||p.type=='נעליים')&&(!q.sex||p.tags.includes(q.sex))&&(!q.max||p.price<=q.max)&&(!q.sale||p.was)&&(q.size?q.size.some(z=>inSize(p,z)):true);
 const match=(p,Q)=>Q.some(q=>one(p,q)),avail=(p,Q)=>Q.some(q=>one(p,q)&&(q.size||has(p)));
 const qs=()=>mine.filter(t=>!U.mute[t.id]).map(t=>parse(t.name));
 let U={size:44,sex:'גברים',saved:{},hidden:{},target:{},mute:{},visit:0,...LS.get('ma.u')},prev=null;
-let view='feed',chip='all',open='',cur=null,showGone=false,draft=null,more=60,timer,undoFn;
+let view='feed',chip='all',open='',cur=null,showGone=false,draft=null,more=60,find='',found=false,ft,timer,undoFn;
 const day=t=>{const d=new Date(t),n=new Date(),k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),g=Math.round((k(n)-k(d))/864e5);return g<=0?'היום':g==1?'אתמול':g<7?`לפני ${g} ימים`:d.toLocaleDateString('he-IL',{day:'numeric',month:'long',...(d.getFullYear()!=n.getFullYear()&&{year:'numeric'})})};
 const key=p=>+new Date(p.published||p.firstSeen),src=(p,w=800)=>/^https:\/\/cdn\.shopify\.com\//.test(p.img)?esc(p.img+(p.img.includes('?')?'&':'?')+'width='+w):'';
 const num=k=>{const m=/^(\d{2})(?:\.(5)| ([12])\/3)?$/.exec(k);return m?+m[1]+(m[2]?.5:m[3]?m[3]/3:0):NaN};
@@ -136,27 +147,40 @@ function save(){LS.set('ma.u',U);LS.set('ma.q',mine)}
 function say(m,u){const t=$('toast');clearTimeout(timer);t.firstChild.textContent=m;undoFn=u;t.lastChild.hidden=!u;t.hidden=false;timer=setTimeout(()=>t.hidden=true,4200)}
 const KIDS=['ילדים','נוער','תינוקות'],sexOk=p=>!U.sex||(U.sex=='ילדים'?KIDS.some(k=>p.tags.includes(k)):p.tags.includes(U.sex));
 const store=c=>P.filter(p=>!U.hidden[p.id]&&(c!='sale'||p.was)&&sexOk(p));
-function list(){let l=P.filter(p=>!U.hidden[p.id]&&!p.gone);
+function list(){let l=P.filter(p=>!U.hidden[p.id]&&!p.gone);if(find){const q=live(find,found);return l.filter(p=>match(p,q))}
  if(view=='saved')return l.filter(p=>U.saved[p.id]);if(view=='alerts')return l.filter(p=>U.target[p.id]);
  if(chip=='store'||chip=='sale')return store(chip);else{const q=qs();l=l.filter(p=>q.some(x=>match(p,x)))}if(chip=='week')l=l.filter(p=>Date.now()-key(p)<6048e5);return l}
 function card(p,big){const s=!!U.saved[p.id];
  return `<article class="card ${big?'big':''}" style="${tone(p)}"><div class="ph"><img src="${src(p,big?900:500)}" alt="" loading="lazy"></div>${hit(p)?'<span class="tag">הגיע ליעד שלך</span>':p.was?`<span class="tag">${Math.round((1-p.price/p.was)*100)}% הנחה</span>`:fresh(p)?'<span class="tag">חדש</span>':''}<div class="inf"><p><b>${esc(p.store)}</b><span>${day(p.published)}</span></p><div class="bot"><h2><bdi>${esc(p.name)}</bdi></h2><div>${nis(p.price)}${p.was?`<s>${nis(p.was)}</s>`:''}</div></div></div><a class="open" href="${link(p)}" target="_blank" rel="noopener" aria-label="${esc(p.name)}, לדף המוצר ב${esc(p.store)}"></a><button class="round sv dt ${U.target[p.id]?'on':''}" data-o="${esc(p.id)}" aria-label="מידות ומעקב מחיר">${ic('bell','f')}</button><button class="round sv ${s?'on':''}" data-s="${esc(p.id)}" aria-pressed="${s}" aria-label="שמירה">${ic('sv','f')}</button></article>`}
-function draw(){
- $('title').textContent={feed:'מה חדש',saved:'שמורים',alerts:'התראות מחיר'}[view];
+// Other stores: only a link to the store's own search page. Nothing is copied from them.
+const enc=encodeURIComponent,SHOPS=[['נייק ישראל',q=>`https://www.nike.com/il/w?q=${enc(q)}&vst=${enc(q)}`,'nike'],['Terminal X',q=>'https://www.terminalx.com/catalogsearch/result/?q='+enc(q)],['ASOS',q=>'https://www.asos.com/search/?q='+enc(q)],['Factory 54',q=>'https://factory54.co.il/search?q='+enc(q)],['Amazon',q=>'https://www.amazon.com/s?k='+enc(q)],['eBay',q=>'https://www.ebay.com/sch/i.html?_nkw='+enc(q)]];
+const BR=['adidas','new balance','asics','puma','converse','vans','hoka','birkenstock','saucony','skechers','crocs','timberland','fila','champion','ugg','samba','spezial','campus','gazelle','superstar','chuck'];
+const ARR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M8 7h9v9"/></svg>';
+// One model = one card. The maker's code (or the full name) finds the same shoe elsewhere.
+function same(p){const b=(p.brand||'').toLowerCase(),nm=p.name.toLowerCase().replace(/[^a-z0-9\u0590-\u05ff. -]/g,' ').replace(/\s+/g,' ').trim(),t=nm.includes(b)?nm:b+' '+nm,nike=b=='nike'||b=='jordan';
+ return `<h3>אותו דגם בחנויות אחרות</h3><div class="same">`+[['השוואת מחירים בגוגל','https://www.google.com/search?udm=28&q='+enc(p.code?`"${p.code}"`:t)],...SHOPS.filter(x=>!x[2]||nike).map(([n,u,k])=>[n,u(k?t.replace(/^nike /,''):t)])].map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener"><bdi>${n}</bdi>${ARR}</a>`).join('')+'</div>'}
+function shops(){const el=$('shops'),Q=find?live(find,found):view=='feed'&&chip=='all'?(qs()[0]||[]):[];let h='';
+ for(const q of Q.slice(0,3)){const all=q.all.join(' '),en=q.all.filter(x=>!/[א-ת]/.test(x)).join(' '),t=en||(q.all.length?all:q.shoe?'sneakers':'');if(!t)continue;
+  h+=`<span>${Q.length>1||!find?`<bdi>${esc(t)}</bdi> גם ב:`:'גם ב:'}</span>`+SHOPS.filter(x=>!x[2]||!BR.some(b=>t.includes(b))).map(([n,u,b])=>`<a href="${esc(u(b?t.replace(b,'').trim()||'shoes':t))}" target="_blank" rel="noopener" aria-label="חיפוש ${esc(t)} ב-${n}"><bdi>${n}</bdi>${ARR}</a>`).join('')}
+ el.innerHTML=h;el.hidden=!h}
+function draw(){shops();
+ $('chips').hidden=!!find;$('res').hidden=!find||!ready;$('title').textContent={feed:'מה חדש',saved:'שמורים',alerts:'התראות מחיר'}[view];
  $('chips').innerHTML=[['all','החיפושים שלי'],['week','השבוע'],['sale','הנחות'],['store','כל החנות']].map(([k,n])=>`<button data-c="${k}" class="${view=='feed'&&chip==k?'on':''}" aria-pressed="${view=='feed'&&chip==k}">${n}</button>`).join('');
- $('sex').hidden=!(view=='feed'&&(chip=='store'||chip=='sale'));$('sex').innerHTML=[['גברים','גברים'],['נשים','נשים'],['ילדים','ילדים'],['','כולם']].map(([k,n])=>`<button data-g="${k}" class="${U.sex==k?'on':''}" aria-pressed="${U.sex==k}">${n}</button>`).join('');
+ $('sex').hidden=!!find||!(view=='feed'&&(chip=='store'||chip=='sale'));$('sex').innerHTML=[['גברים','גברים'],['נשים','נשים'],['ילדים','ילדים'],['','כולם']].map(([k,n])=>`<button data-g="${k}" class="${U.sex==k?'on':''}" aria-pressed="${U.sex==k}">${n}</button>`).join('');
  document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
  if(!ready){if(fail){$('feed').innerHTML=`<div class="msg">${esc(fail)}</div>`}return}
- const Qs=view=='feed'&&chip!='store'&&chip!='sale'?qs():null,all=list().sort((a,b)=>key(b)-key(a)),l=view=='feed'&&!showGone?all.filter(p=>Qs?Qs.some(q=>avail(p,q)):has(p)):all,out=all.length-l.length;
+ const Qs=find?[live(find,found)]:view=='feed'&&chip!='store'&&chip!='sale'?qs():null,all=list().sort((a,b)=>key(b)-key(a)),l=view=='feed'&&!showGone?all.filter(p=>Qs?Qs.some(q=>avail(p,q)):has(p)):all,out=all.length-l.length;
  const nw=l.filter(fresh).length,wk=l.filter(p=>p.kind!='promo'&&Date.now()-key(p)<6048e5).length;
- $('count').textContent=view!='feed'?'':nw?(nw==1?'חדש אחד':nw+' חדשים'):wk?(wk==1?'חדש אחד השבוע':wk+' חדשים השבוע'):'';
- let h='',seenDiv=!nw||view!='feed'||chip!='all'||l.findIndex(p=>!fresh(p))<nw;
+ if(find){const sk=Qs[0].flatMap(q=>q.skip),s=$('res').firstChild;s.innerHTML=(l.length?l.length==1?'נמצא מוצר אחד':`נמצאו ${l.length} מוצרים`:'לא נמצאו מוצרים')+(sk.length?`<small>לא מוכר בחנות: ${esc(sk.join(', '))}</small>`:'');$('keep').hidden=!Qs[0].length||mine.some(t=>t.name==find.trim())}
+ $('count').textContent=find||view!='feed'?'':nw?(nw==1?'חדש אחד':nw+' חדשים'):wk?(wk==1?'חדש אחד השבוע':wk+' חדשים השבוע'):'';
+ let h='',seenDiv=find||!nw||view!='feed'||chip!='all'||l.findIndex(p=>!fresh(p))<nw;
  const isBig=(p,i)=>p.kind!='promo'&&(i%7==0||fresh(p)&&nw<12);
  for(let i=0;i<Math.min(l.length,more);i++){const p=l[i];if(!seenDiv&&!fresh(p)){h+='<div class="div">התעדכנת. מכאן כבר ראית</div>';seenDiv=true}
   if(p.kind=='promo'||isBig(p,i)){h+=card(p,true);continue}
   const q=l[i+1];if(q&&q.kind!='promo'&&!isBig(q,i+1)){h+=card(p)+card(q);i++}else h+=card(p,true)}
- $('feed').innerHTML=h||`<div class="msg">${{feed:!mine.length?'אין לך חיפושים. לוחצים על הפלוס וכותבים מה לחפש.':chip=='week'?'אין חדש השבוע בחיפושים שלך.':'אין כאן כלום כרגע. כשיעלה משהו, הוא יופיע פה.',saved:'עוד לא שמרת כלום.',alerts:'עוד לא קבעת יעד מחיר. לוחצים על הפעמון בכרטיס ובוחרים סכום.'}[view]}</div>`;
- $('foot').innerHTML=(l.length>more?'<button id="more" style="display:block">להציג עוד</button>':'')+(view=='feed'&&(out||showGone)?`<button id="gone">${showGone?`להציג רק מה שיש במידה ${U.size}`:(out==1?'עוד דגם אחד אזל':`עוד ${out} דגמים אזלו`)+` או לא קיימים במידה ${U.size}. להציג`}</button>`:'')+`<p>${scan?.at?'נבדק לאחרונה '+day(scan.at)+' ב-'+new Date(scan.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+'. ':''}המחיר והמלאי הקובעים הם באתר החנות. </p>`}
+ $('feed').innerHTML=h||`<div class="msg">${find?(out?`יש דגמים מתאימים, אבל לא במלאי במידה שחיפשת.`:'אין כרגע התאמות. אפשר לשמור את החיפוש, והוא יחכה למוצרים חדשים.'):{feed:!mine.length?'אין לך חיפושים. לוחצים על הפלוס וכותבים מה לחפש.':chip=='week'?'אין חדש השבוע בחיפושים שלך.':'אין כאן כלום כרגע. כשיעלה משהו, הוא יופיע פה.',saved:'עוד לא שמרת כלום.',alerts:'עוד לא קבעת יעד מחיר. לוחצים על הפעמון בכרטיס ובוחרים סכום.'}[view]}</div>`;
+ const hs=Qs?.length==1&&find&&Qs[0].find(q=>q.size)?.size.join(' או ')||U.size;
+ $('foot').innerHTML=(l.length>more?'<button id="more" style="display:block">להציג עוד</button>':'')+(view=='feed'&&(out||showGone)?`<button id="gone">${showGone?`להציג רק מה שיש במידה ${hs}`:(out==1?'עוד דגם אחד אזל':`עוד ${out} דגמים אזלו`)+` או לא קיימים במידה ${hs}. להציג`}</button>`:'')+`<p>${scan?.at?'נבדק לאחרונה '+day(scan.at)+' ב-'+new Date(scan.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+'. ':''}המחיר והמלאי הקובעים הם באתר החנות. האתר לא קשור לחנויות ולא פועל מטעמן.</p>`}
 function item(){const p=P.find(x=>x.id==cur);if(!p)return;const el=$('item'),s=!!U.saved[p.id],tg=U.target[p.id],base=draft?.id==p.id?draft.v:tg||Math.floor((p.price||100)*.9/10)*10,hs=(p.hist||[]).slice(-14).map(([d,p])=>({d,p})),mn=Math.min(...hs.map(x=>x.p)),mx=Math.max(...hs.map(x=>x.p));
  el.style.cssText=tone(p);
  const txt=hs.length<2?`המחיר לא השתנה מאז ${new Date(hs[0]?.d||p.firstSeen).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}, כשהתחלנו לעקוב.`:p.price==mn?'זה המחיר הכי נמוך מאז שהתחלנו לעקוב.':`המחיר היה גם ${nis(mn)}. אולי שווה לחכות.`;
@@ -164,7 +188,7 @@ function item(){const p=P.find(x=>x.id==cur);if(!p)return;const el=$('item'),s=!
  ${p.kind=='promo'?`<h2 style="margin:70px 0 30px;font-size:58px;line-height:1;letter-spacing:-.045em">${esc(p.name)}</h2><p>${esc(p.note)}</p>`:`${src(p)?`<img class="pic" src="${src(p)}" alt="">`:'<div style="height:56px"></div>'}<p style="font-size:15px">${esc(p.store)}, ${p.published?'עלה לאתר '+(/^(היום|אתמול|לפני)/.test(day(p.published))?'':'ב-')+day(p.published):'נראה לראשונה '+day(p.firstSeen)}</p><div class="ttl"><h2><bdi>${esc(p.name)}</bdi>${p.code?`<small>${esc(p.code)}</small>`:''}</h2><div>${p.was?`<s>${nis(p.was)}</s>`:''}${nis(p.price)}</div></div>
  <div class="sizes">${Object.keys(p.sizes||{}).sort((a,b)=>num(a)-num(b)||0).map(z=>`<span class="${p.sizes[z]?'':'no'} ${z==sizeKey(p,U.size)?'me':''}" ${p.sizes[z]?'':'aria-label="'+esc(z)+', אזל"'}><bdi dir="ltr">${esc(z)}</bdi></span>`).join('')}</div><p style="margin-top:10px;font-weight:500">${otherFit(p)||!sizeKey(p,U.size)?'':(inSize(p,U.size)?'יש במלאי במידה ':'אזל במידה ')+`<bdi dir="ltr">${esc(sizeKey(p,U.size))}</bdi>`}</p>
  <div class="box">${hs.length>2?`<div class="bars" aria-hidden="true">${hs.map(x=>`<i style="height:${mx==mn?50:30+70*(x.p-mn)/(mx-mn)}%"></i>`).join('')}</div>`:''}<p style="font-weight:500">${txt}</p><div class="row" style="margin-top:8px"><span>היעד שלי</span><div class="step"><button data-t="-10" aria-label="להוריד יעד">${ic('minus')}</button><b>₪${base}</b><button data-t="10" aria-label="להעלות יעד">${ic('plus')}</button></div></div><button class="go ${tg?'on':''}" id="bell" aria-pressed="${!!tg}">${tg?'עוקבים. לחיצה מבטלת':'לסמן כשיורד לסכום הזה'}</button></div>`}
- <a class="go white" href="${link(p)}" target="_blank" rel="noopener">לקנייה ב${esc(p.store)}</a><button class="quiet" id="hide">להסתיר מהפיד</button>`}
+ <a class="go white" href="${link(p)}" target="_blank" rel="noopener">לקנייה ב${esc(p.store)}</a>${p.kind=='promo'?'':same(p)}<button class="quiet" id="hide">להסתיר מהפיד</button>`}
 function menu(){const n=k=>P.filter(p=>!p.gone&&!U.hidden[p.id]&&k(p)).length,all=mine;
  $('menu').innerHTML=`<div class="bar"><button class="round dark" data-x aria-label="סגירה">${ic('x')}</button></div><div style="margin-top:10px">${[['feed','all','הפיד',''],['feed','sale','הנחות',store('sale').filter(has).length],['saved','all','שמורים',n(p=>U.saved[p.id])],['alerts','all','התראות מחיר',n(p=>U.target[p.id])]].map(([v,c,t,x])=>`<button class="lk ${view==v&&(v!='feed'||(chip=='sale')==(c=='sale'))?'on':''}" data-l="${v},${c}"><b>${t}</b><span>${x}</span></button>`).join('')}</div>
  <h3>החיפושים שלי</h3>${all.map(t=>{const on=!U.mute[t.id],q=parse(t.name),c=n(p=>avail(p,q));return `<div class="row"><b style="flex:1">${esc(t.name)}<small>${c?(c==1?'מוצר אחד':c+' מוצרים'):'עוד לא נמצא כלום'}</small></b><div style="flex:none;display:flex;align-items:center">${true?`<button data-del="${esc(t.id)}" aria-label="מחיקת ${esc(t.name)}" style="width:44px;height:44px;display:grid;place-items:center">${ic('x')}</button>`:''}<button class="sw ${on?'on':''}" data-m="${esc(t.id)}" aria-pressed="${on}" aria-label="${esc(t.name)}"><i></i></button></div></div>`}).join('')}<button class="go" id="mAdd" style="min-height:50px;margin-top:8px">חיפוש חדש</button>
@@ -174,11 +198,15 @@ function got(){const v=$('want').value.trim(),q=parse(v),n=v?P.filter(p=>avail(p
  $('got').innerHTML=q.map(x=>{const a=[x.w.join(' ')||(x.shoe?'נעליים':''),x.sex,x.size&&'מידה '+x.size.join(' או '),x.max&&'עד ₪'+x.max,x.sale&&'בהנחה'].filter(Boolean),c=P.filter(p=>avail(p,[x])).length;return a.length?`<span>${a.map(y=>`<bdi>${esc(y)}</bdi>`).join(', ')}${q.length>1?`: ${c}`:''}</span>`:''}).join('');
  $('st').textContent=!v?'':(n?(n==1?'נמצא מוצר אחד':`נמצאו ${n} מוצרים`):'אין כרגע התאמות. החיפוש יחכה למוצרים חדשים')+(skip.length?`. לא מוכר בחנות: ${skip.join(', ')}`:'')}
 let back;function show(id){if(!open)back=document.activeElement;for(const k of['menu','item','add'])$(k).classList.toggle('show',k==id);open=id;$('scrim').classList.toggle('show',!!id);document.body.classList.toggle('lock',!!id);if(id){$(id).scrollTop=0;$(id).querySelector('button')?.focus({preventScroll:true})}else back?.isConnected&&back.focus({preventScroll:true})}
+function seek(v,done){clearTimeout(ft);find=v.trim()?v:'';found=!!done;$('clr').hidden=!v;more=60;showGone=false;if(find)view='feed';draw();if(find&&scrollY>0)scrollTo(0,0)}
+const unfind=()=>{clearTimeout(ft);find='';$('q').value='';$('clr').hidden=true};
+function keep(name){mine.unshift({id:'q'+Date.now(),name});unfind();view='feed';chip='all';save();draw();scrollTo(0,0);say('נוסף לפיד')}
 const redraw=()=>{draw();if(open=='item')item();if(open=='menu')menu()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id=='bMenu'){menu();show('menu')}else if(b.id=='bAdd'||b.id=='mAdd'){got();show('add')}else if(b.id=='scrim'||'x'in d)show('');
  else if('g'in d){U.sex=d.g;more=60;save();draw()}
- else if(d.c){more=60;view='feed';chip=d.c;draw()}else if(d.v){view=d.v;chip='all';draw();scrollTo(0,0)}else if(d.l){[view,chip]=d.l.split(',');draw();show('');scrollTo(0,0)}
+ else if(b.id=='clr'){unfind();seek('');$('q').focus()}else if(b.id=='keep')keep(find.trim());
+ else if(d.c){more=60;view='feed';chip=d.c;draw()}else if(d.v){unfind();view=d.v;chip='all';draw();scrollTo(0,0)}else if(d.l){unfind();[view,chip]=d.l.split(',');draw();show('');scrollTo(0,0)}
  else if(d.o){cur=d.o;draft=null;item();show('item')}
  else if(d.s){if(U.saved[d.s])delete U.saved[d.s];else U.saved[d.s]=true;save();redraw()}
  else if(d.m){if(U.mute[d.m])delete U.mute[d.m];else U.mute[d.m]=true;save();redraw()}
@@ -193,7 +221,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.parentNode.id=='toast'){undoFn?.();$('toast').hidden=true}});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&open)show('')});
 $('want').addEventListener('input',got);
-$('form').addEventListener('submit',e=>{e.preventDefault();const name=$('want').value.trim();if(!name)return say('כתוב קודם מה לחפש');mine.unshift({id:'q'+Date.now(),name});$('want').value='';view='feed';chip='all';save();draw();show('');scrollTo(0,0);say('נוסף לפיד')});
+$('form').addEventListener('submit',e=>{e.preventDefault();const name=$('want').value.trim();if(!name)return say('כתוב קודם מה לחפש');$('want').value='';show('');keep(name)});
+$('q').addEventListener('input',e=>{const v=e.target.value;$('clr').hidden=!v;clearTimeout(ft);ft=setTimeout(()=>seek(v),120)});
+$('find').addEventListener('submit',e=>{e.preventDefault();seek($('q').value,true);$('q').blur()});
 async function load(){try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();scan={at:d.at};P=d.items.map((p,i)=>({...p,tone:[...p.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0,tags:p.tags||[],sizes:p.sizes||{},hay:[p.name,p.brand,p.type,...(p.tags||[]),p.code].join(' ').toLowerCase()}));P.forEach((p,i)=>{p.tone%=T.length;if(i&&P[i-1].tone==p.tone)p.tone=(p.tone+3)%T.length});known.clear();ready=true;redraw();if(open=='add')got()}catch{if(!ready){fail='לא הצלחנו לטעון את הפיד. כדאי לבדוק את החיבור ולפתוח שוב.';draw()}}}
 prev=U.visit||null;U.visit=Date.now();save();draw();load();let last=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>6e5){last=Date.now();load()}});
 }
